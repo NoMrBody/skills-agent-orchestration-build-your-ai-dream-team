@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="page-title">
+      <header class="dashboard-header">
+        <p class="eyebrow">Team overview</p>
+        <h1 id="page-title">Project Pulse</h1>
+        <p class="dashboard-intro">A clear snapshot of what teams are building and where contributors can help.</p>
+      </header>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">At a glance</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+        </div>
+        <p id="project-state" class="project-state" role="status" aria-live="polite">Loading projects…</p>
+        <div id="project-grid" class="project-grid" aria-label="Project cards"></div>
+      </section>
+    </main>
+
+    <script>
+      const state = document.querySelector("#project-state");
+      const grid = document.querySelector("#project-grid");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+
+      function showMessage(message) {
+        state.textContent = message;
+        state.hidden = false;
+      }
+
+      function addDetail(list, label, value) {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        list.append(term, description);
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = project.name;
+
+        const badges = document.createElement("div");
+        badges.className = "project-badges";
+
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.setAttribute("data-status", project.status.toLowerCase());
+        status.setAttribute("aria-label", `Status: ${project.status}`);
+        status.textContent = project.status;
+
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.setAttribute("data-priority", project.priority.toLowerCase());
+        priority.setAttribute("aria-label", `Priority: ${project.priority}`);
+        priority.textContent = project.priority;
+        badges.append(status, priority);
+
+        const details = document.createElement("dl");
+        details.className = "project-details";
+        addDetail(details, "Owner", project.owner);
+        addDetail(details, "Recent activity", project.recentActivity);
+
+        const summary = document.createElement("p");
+        summary.className = "project-summary";
+        summary.textContent = project.summary;
+
+        card.append(heading, badges, details, summary);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error("Project data could not be loaded.");
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data has an invalid format.");
+          }
+          if (data.projects.some((project) =>
+            !project || requiredFields.some((field) =>
+              typeof project[field] !== "string" || !project[field].trim()
+            )
+          )) {
+            throw new Error("Project data is missing required details.");
+          }
+
+          if (data.projects.length === 0) {
+            showMessage("No projects to show yet. Check back when a project has been added.");
+            return;
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          grid.append(...cards);
+          state.hidden = true;
+        } catch {
+          showMessage("Projects are unavailable right now. Please try again later.");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

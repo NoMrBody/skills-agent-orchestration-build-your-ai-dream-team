@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Portal",
+      "owner": "Mona Patel",
+      "status": "In progress",
+      "recentActivity": "Contributor onboarding flow updated yesterday",
+      "priority": "High",
+      "summary": "Help new contributors find a good first issue and understand how to get started."
+    },
+    {
+      "name": "API Documentation Refresh",
+      "owner": "Jordan Lee",
+      "status": "Planning",
+      "recentActivity": "Endpoint review completed this week",
+      "priority": "Medium",
+      "summary": "Make API guides easier to follow with clearer examples and quick-start steps."
+    },
+    {
+      "name": "Mobile Accessibility",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "Screen-reader testing surfaced a navigation issue",
+      "priority": "High",
+      "summary": "Improve keyboard and screen-reader support across the mobile experience."
+    },
+    {
+      "name": "Release Notes Automation",
+      "owner": "Taylor Kim",
+      "status": "Complete",
+      "recentActivity": "First automated release notes published",
+      "priority": "Low",
+      "summary": "Reduce release-day busywork by collecting changes into useful notes automatically."
+    }
+  ]
+}
